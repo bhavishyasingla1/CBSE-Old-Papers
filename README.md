@@ -47,6 +47,12 @@ Open `http://localhost:3000`.
 | `data/dataset.json` | List of papers and topic trends |
 | `scripts/` | Python scripts that read the PDFs and build the list |
 
+## Check a paper or update the index
+
+For a misplaced paper, include the class, subject, year, exam, set and current PDF path in the issue. Compare the paper's first page with the filter labels. Two papers with the same subject and year can still be different sets.
+
+For maintainers, [the index builder](scripts/build_database.py) uses Python 3 and PyMuPDF (`fitz`). Run `npm run build:db` from the repository root only when rebuilding the data. It writes `data/cbse_study.db` and `data/dataset.json`. Review the resulting changes, then use `npm start` to check a changed paper and an unchanged one through the filters. The current `npm test` script is a placeholder.
+
 ## Good to know
 
 The question papers belong to CBSE and are shared here for study. For official copies and marking schemes, see [cbse.gov.in](https://www.cbse.gov.in/). Found a paper in the wrong place? Please open an issue.
