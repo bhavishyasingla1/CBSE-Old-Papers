@@ -134,22 +134,37 @@
   // ==========================================================================
 
   async function loadClasses() {
-    try {
-      // Load static dataset.json (works seamlessly on GitHub Pages, custom domains, and local servers)
-      let res = await fetch('data/dataset.json');
-      if (!res.ok) {
-        res = await fetch('./data/dataset.json');
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = 'Loading classes…';
+    classButtonsList.replaceChildren(status);
+
+    for (const url of ['data/dataset.json', '/api/classes']) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data?.classes) || !data.classes.length ||
+            !data.classes.every(c => c?.slug && c.name && Array.isArray(c.subjects) &&
+              c.subjects.every(s => s?.slug && s.name))) {
+          throw new Error('Missing class or subject details');
+        }
+        state.dataset = url === 'data/dataset.json' ? data : null;
+        state.classesData = data;
+        renderClasses();
+        return;
+      } catch (err) {
+        console.error('Could not load classes from ' + url, err);
       }
-      if (!res.ok) {
-        res = await fetch('/api/classes');
-      }
-      const data = await res.json();
-      state.dataset = data;
-      state.classesData = data;
-      renderClasses();
-    } catch (err) {
-      console.error('Failed to load classes:', err);
     }
+
+    status.textContent = 'Could not load classes. Check your connection and try again.';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'class-card-btn';
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', loadClasses, { once: true });
+    classButtonsList.replaceChildren(status, retry);
   }
 
   function renderClasses() {
